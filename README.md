@@ -6,26 +6,62 @@
 
 ## Get the source bundle
 
-The complete source archive is stored in six Base64 text parts under `.bundle/` so it can be versioned in GitHub. Clone this repository, reconstruct the archive, and extract it:
+The complete source archive is stored as Base64 text parts under `.bundle/`. Clone this repository and reconstruct the original source:
 
 ```bash
 git clone https://github.com/cosmic-realm/backend-engineering-agent-skills.git
 cd backend-engineering-agent-skills
 cat .bundle/source.tar.xz.b64.part-* | base64 -d > source.tar.xz
 tar -xJf source.tar.xz
-cd backend-engineering-agent-skills
 ```
 
-**Windows PowerShell:**
+## Apply the skill-quality upgrade
+
+Apply the quality overlay after extracting the original source archive. Use these parts in this exact order; the corrected segments are split where needed to preserve file integrity:
+
+```bash
+cat \
+  .bundle/quality-upgrade.tar.xz.b64.part-01 \
+  .bundle/quality-upgrade-corrected/part-02a \
+  .bundle/quality-upgrade-corrected/part-02b \
+  .bundle/quality-upgrade.tar.xz.b64.part-03 \
+  .bundle/quality-upgrade-corrected/part-04a \
+  .bundle/quality-upgrade-corrected/part-04b \
+  .bundle/quality-upgrade-corrected/part-05a \
+  .bundle/quality-upgrade-corrected/part-05b \
+  .bundle/quality-upgrade.tar.xz.b64.part-06 \
+  .bundle/quality-upgrade-corrected/part-07a \
+  .bundle/quality-upgrade-corrected/part-07b \
+  .bundle/quality-upgrade.tar.xz.b64.part-08 \
+  | base64 -d > quality-upgrade.tar.xz
+
+tar -xJf quality-upgrade.tar.xz -C backend-engineering-agent-skills
+cd backend-engineering-agent-skills
+npm test
+```
+
+**Windows PowerShell:** run from the cloned repository root, after extracting the original archive:
 
 ```powershell
-git clone https://github.com/cosmic-realm/backend-engineering-agent-skills.git
-Set-Location backend-engineering-agent-skills
-$parts = Get-ChildItem .bundle/source.tar.xz.b64.part-* | Sort-Object Name
+$parts = @(
+  ".bundle/quality-upgrade.tar.xz.b64.part-01",
+  ".bundle/quality-upgrade-corrected/part-02a",
+  ".bundle/quality-upgrade-corrected/part-02b",
+  ".bundle/quality-upgrade.tar.xz.b64.part-03",
+  ".bundle/quality-upgrade-corrected/part-04a",
+  ".bundle/quality-upgrade-corrected/part-04b",
+  ".bundle/quality-upgrade-corrected/part-05a",
+  ".bundle/quality-upgrade-corrected/part-05b",
+  ".bundle/quality-upgrade.tar.xz.b64.part-06",
+  ".bundle/quality-upgrade-corrected/part-07a",
+  ".bundle/quality-upgrade-corrected/part-07b",
+  ".bundle/quality-upgrade.tar.xz.b64.part-08"
+)
 $b64 = ($parts | ForEach-Object { Get-Content $_ -Raw }) -join ''
-[IO.File]::WriteAllBytes('source.tar.xz', [Convert]::FromBase64String($b64))
-tar -xJf source.tar.xz
+[IO.File]::WriteAllBytes('quality-upgrade.tar.xz', [Convert]::FromBase64String($b64))
+tar -xJf quality-upgrade.tar.xz -C backend-engineering-agent-skills
 Set-Location backend-engineering-agent-skills
+npm test
 ```
 
 ## Install
@@ -69,6 +105,18 @@ Restart the relevant coding agent after installation.
 - AI-assisted engineering: vibe coding, specifications, planning, agent context/orchestration, token optimization.
 - Fundamentals: DSA with Java.
 
+## Make skill activation precise
+
+The quality upgrade adds a consistent contract to all 42 skills:
+
+- **Activation descriptions:** task-specific cues plus one positive prompt example.
+- **Negative examples:** explicit cases where the skill should not activate, helping avoid overlap with neighbouring skills.
+- **Measurable success criteria:** checkable outcomes that require evidence such as a passing test, a reviewed migration, a measured query plan, or a documented decision.
+- **Context budget:** progressive disclosure, with a target of no more than 1,200 estimated tokens per skill body; load only the relevant skill and fetch deeper references only when needed.
+- **Routing evaluations:** 42 positive activation cases and 84 negative cases in `evals/routing-cases.json`.
+
+The authoring standard and starter template are in `docs/SKILL_AUTHORING_STANDARD.md` and `templates/SKILL.md`. Evaluation guidance sets target thresholds of at least 90% positive recall and 95% negative specificity. These are evaluation targets, not claimed benchmark results; run the prompt cases against each agent/model to measure actual routing quality.
+
 ## Agent skill locations
 
 | Agent | Project directory | User/global directory |
@@ -83,21 +131,23 @@ The installer deduplicates shared project destinations, tracks its own files, an
 ## Verify
 
 ```bash
+npm test
 node scripts/verify.js
-node --test test/installer.test.js
 ```
 
-Validation passes for all 42 skill definitions and all 8 installer tests in the source bundle. These checks validate metadata, integrity, and installer behavior; they are not a full security audit or a guarantee that every recommendation fits every production environment.
+The quality gate checks all 42 skill definitions, required positive/negative activation examples, measurable success criteria, context-budget limits, routing fixture coverage, package integrity, and installer behavior. The suite currently contains 10 local tests. Structural tests do not replace model-based routing evaluations or a full security audit.
 
-## Repository structure (after extraction)
+## Repository structure (after extraction and quality upgrade)
 
 ```text
 backend-engineering-agent-skills/
 ├── skills/                 # 42 individual SKILL.md folders
 ├── bin/install.js          # Installer for all four agents
-├── docs/                   # Agent path notes
-├── scripts/verify.js       # Skill metadata/integrity checks
-├── test/                   # Installer tests
+├── docs/                   # Skill authoring standard
+├── templates/              # New-skill template
+├── evals/                  # Positive/negative routing cases and eval guide
+├── scripts/verify.js       # Skill quality/integrity checks
+├── test/                   # Installer and skill-quality tests
 ├── sources.json            # Skill catalogue and source metadata
 └── LICENSE
 ```
