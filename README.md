@@ -4,25 +4,36 @@
 
 **Supported agents:** Antigravity · OpenAI Codex · Claude Code · Gemini CLI
 
-## Get the full source
+## Get the source bundle
 
-This repository publishes the complete source bundle in `backend-engineering-agent-skills.tar.gz`. It contains every `SKILL.md`, the cross-agent installer, tests, verification scripts, documentation, and the MIT license.
-
-Download the archive from this repository, then extract it:
+The complete source archive is stored in six Base64 text parts under `.bundle/` so it can be versioned in GitHub. Clone this repository, reconstruct the archive, and extract it:
 
 ```bash
-tar -xzf backend-engineering-agent-skills.tar.gz
+git clone https://github.com/cosmic-realm/backend-engineering-agent-skills.git
+cd backend-engineering-agent-skills
+cat .bundle/source.tar.xz.b64.part-* | base64 -d > source.tar.xz
+tar -xJf source.tar.xz
 cd backend-engineering-agent-skills
 ```
 
-On Windows, use 7-Zip or another tar.gz-compatible extractor.
+**Windows PowerShell:**
+
+```powershell
+git clone https://github.com/cosmic-realm/backend-engineering-agent-skills.git
+Set-Location backend-engineering-agent-skills
+$parts = Get-ChildItem .bundle/source.tar.xz.b64.part-* | Sort-Object Name
+$b64 = ($parts | ForEach-Object { Get-Content $_ -Raw }) -join ''
+[IO.File]::WriteAllBytes('source.tar.xz', [Convert]::FromBase64String($b64))
+tar -xJf source.tar.xz
+Set-Location backend-engineering-agent-skills
+```
 
 ## Install
 
-Requires Node.js 18 or newer.
+Requires Node.js 18 or newer. Run from the extracted project directory:
 
 ```bash
-# Preview first; no files are changed
+# Preview; makes no changes
 node bin/install.js --dry-run
 
 # Install all skills for all supported agents in this project
@@ -76,7 +87,7 @@ node scripts/verify.js
 node --test test/installer.test.js
 ```
 
-Validation currently passes for all 42 skills and all 8 installer tests in the source bundle. These checks validate metadata, integrity, and installer behavior; they are not a full security audit or a guarantee that every recommendation fits every production environment.
+Validation passes for all 42 skill definitions and all 8 installer tests in the source bundle. These checks validate metadata, integrity, and installer behavior; they are not a full security audit or a guarantee that every recommendation fits every production environment.
 
 ## Repository structure (after extraction)
 
@@ -88,8 +99,7 @@ backend-engineering-agent-skills/
 ├── scripts/verify.js       # Skill metadata/integrity checks
 ├── test/                   # Installer tests
 ├── sources.json            # Skill catalogue and source metadata
-├── LICENSE
-└── README.md
+└── LICENSE
 ```
 
 ## Security
@@ -98,8 +108,8 @@ Agent skills are instructions, not a substitute for engineering judgment. Review
 
 ## License and provenance
 
-The included original materials are MIT licensed. Review the source and license metadata bundled with the skills before redistribution or modification. Do not remove upstream attribution where applicable.
+The included original materials are MIT licensed. Review the source and license metadata bundled with the skills before redistribution or modification. Do not remove upstream attribution where applicable. See [SOURCES.md](SOURCES.md).
 
 ## Contributing
 
-Contributions should keep each skill focused, actionable, source-grounded, and testable. Update the catalogue and verification data when adding or changing skills.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Keep each skill focused, actionable, source-grounded, and testable.
