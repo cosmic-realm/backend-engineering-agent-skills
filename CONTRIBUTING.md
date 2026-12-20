@@ -1,34 +1,29 @@
 # Contributing
 
-Thanks for improving the Backend Engineering Agent Skills collection.
+Thanks for improving Backend Engineering Agent Skills.
 
 ## Add or edit a skill
 
 1. Create or update `skills/<skill-name>/SKILL.md`.
-2. Use the Agent Skills format with YAML frontmatter containing `name` and a clear `description`.
-3. Keep one skill focused on a recognizable task. Explain when it should and should not be used.
-4. Give a safe, evidence-based workflow: inspect the codebase, confirm versions, plan, implement, test, and report what was verified.
-5. Prefer official documentation and standards. Do not invent APIs or treat unverified community guidance as authoritative.
-6. Include security boundaries, tenant isolation, error handling, and rollback considerations where relevant.
-7. Do not include credentials, API keys, private data, or destructive commands without a confirmation and recovery path.
-8. Update `sources.json` and its hashes using the verifier's documented workflow when required.
-
-## Run checks
-
-```bash
-node scripts/verify.js
-node --test test/installer.test.js
-```
+2. Keep one skill focused on one recognizable engineering task.
+3. Write a clear routing description with both a positive trigger and a negative boundary.
+4. Include one realistic positive activation example and at least two negative examples, naming the related skill when useful.
+5. Give a short workflow with version-aware, authoritative references.
+6. Add at least three binary, evidence-based success criteria.
+7. Keep the file below 1,200 estimated tokens. Move deep references/examples into separate files and load them only when needed.
+8. Update `evals/routing-cases.json` when activation boundaries change.
+9. Run `npm test`; also run the routing fixtures against supported agent/model versions before proposing a release.
+10. Update `sources.json` hashes by running `node scripts/verify.js --update` after reviewing the changes.
 
 ## Pull request checklist
 
-- [ ] Skill name matches its folder and frontmatter.
-- [ ] Description explains the task trigger and expected outcome.
-- [ ] Guidance is specific, testable, and version-aware.
-- [ ] Security-sensitive guidance references authoritative documentation.
-- [ ] No secrets or user-specific data are included.
-- [ ] Installer and verification tests pass.
+- [ ] Name, folder, and frontmatter match.
+- [ ] Description has a positive trigger and a negative boundary.
+- [ ] At least one positive and two negative routing examples are present.
+- [ ] Workflow is actionable and version-aware.
+- [ ] Success criteria are measurable and have evidence paths.
+- [ ] Context footprint is below 1,200 estimated tokens.
+- [ ] Routing regression fixtures are updated where needed.
+- [ ] `npm test` passes.
 
-## Scope
-
-This project is a curated set of agent instructions, not a substitute for official product documentation, application tests, threat modelling, or human review.
+This repository is a curated set of instructions, not a substitute for official documentation, application tests, threat modelling, or human review.
